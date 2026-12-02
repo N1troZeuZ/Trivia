@@ -5,6 +5,9 @@ const questionText = document.querySelector("#question");
 const choices = document.querySelector("#choices");
 const results = document.querySelector("#results");
 const scoreSummary = document.querySelector("#score-summary");
+const customForm = document.querySelector("#custom-form");
+const saveMessage = document.querySelector("#save-message");
+const storageKey = "minecraft-trivia-custom-questions";
 
 let roundQuestions = [];
 let questionIndex = 0;
@@ -12,7 +15,7 @@ let score = 0;
 
 // Start a new round. Remove each random pick from a copy so it cannot be picked twice.
 function startRound() {
-  const available = [...questionPool];
+  const available = [...questionPool, ...loadSavedQuestions()];
   roundQuestions = [];
   while (roundQuestions.length < ROUND_SIZE && available.length > 0) {
     const pick = Math.floor(Math.random() * available.length);
@@ -72,6 +75,46 @@ function showResults() {
   scoreSummary.focus();
 }
 
+// Load saved questions. The browser stores text, so parse it back into an array.
+function loadSavedQuestions() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
+    return saved.filter(q => q && typeof q.text === "string" && Array.isArray(q.answers)
+      && q.answers.length === 4 && q.answers.every(answer => typeof answer === "string")
+      && Number.isInteger(q.correctIndex) && q.correctIndex >= 0 && q.correctIndex < 4);
+  } catch {
+    return [];
+  }
+}
+
+// Save a custom question using the same fields as the built-in questions.
+function saveQuestion(event) {
+  event.preventDefault();
+  const fields = new FormData(customForm);
+  const question = {
+    text: fields.get("prompt").trim(),
+    answers: fields.getAll("option").map(answer => answer.trim()),
+    correctIndex: Number(fields.get("correct"))
+  };
+  const saved = loadSavedQuestions();
+  const pool = [...questionPool, ...saved];
+  if (pool.some(q => q.text.toLowerCase() === question.text.toLowerCase())) {
+    saveMessage.textContent = "That question is already in the pool.";
+    return;
+  }
+  try {
+    saved.push(question);
+    localStorage.setItem(storageKey, JSON.stringify(saved));
+  } catch {
+    saveMessage.textContent = "Your browser couldn't save this question. Check your storage settings and try again.";
+    return;
+  }
+  customForm.reset();
+  saveMessage.textContent = "Question saved. It can show up in your next round.";
+}
+
+customForm.addEventListener("input", () => { saveMessage.textContent = ""; });
+customForm.addEventListener("submit", saveQuestion);
 quizForm.addEventListener("submit", checkAnswer);
 document.querySelector("#play-again").addEventListener("click", () => {
   startRound();

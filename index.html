@@ -25,6 +25,27 @@
       <h2 id="score-summary" tabindex="-1"></h2>
       <button id="play-again" type="button">Play again</button>
     </section>
+    <details>
+      <summary>Add a question</summary>
+      <form id="custom-form">
+        <label>Question <input name="prompt" required pattern=".*\S.*"></label>
+        <label>Answer 1 <input name="option" required pattern=".*\S.*"></label>
+        <label>Answer 2 <input name="option" required pattern=".*\S.*"></label>
+        <label>Answer 3 <input name="option" required pattern=".*\S.*"></label>
+        <label>Answer 4 <input name="option" required pattern=".*\S.*"></label>
+        <label>Correct answer
+          <select name="correct" required>
+            <option value="">Choose an answer</option>
+            <option value="0">Answer 1</option>
+            <option value="1">Answer 2</option>
+            <option value="2">Answer 3</option>
+            <option value="3">Answer 4</option>
+          </select>
+        </label>
+        <button type="submit">Save question</button>
+        <p id="save-message" role="status"></p>
+      </form>
+    </details>
   </main>
 </body>
 </html>

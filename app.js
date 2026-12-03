@@ -110,10 +110,23 @@ function saveQuestion(event) {
     return;
   }
   customForm.reset();
+  updateAnswerLabels();
   saveMessage.textContent = "Question saved. It can show up in your next round.";
 }
 
-customForm.addEventListener("input", () => { saveMessage.textContent = ""; });
+// Show the typed answers in the dropdown. Its values still hold the answer indexes.
+function updateAnswerLabels() {
+  const dropdown = customForm.elements.correct;
+  customForm.querySelectorAll('input[name="option"]').forEach((input, index) => {
+    // The first dropdown option is the "Choose an answer" placeholder.
+    dropdown.options[index + 1].textContent = input.value.trim() || `Answer ${index + 1}`;
+  });
+}
+
+customForm.addEventListener("input", event => {
+  saveMessage.textContent = "";
+  if (event.target.name === "option") updateAnswerLabels();
+});
 customForm.addEventListener("submit", saveQuestion);
 quizForm.addEventListener("submit", checkAnswer);
 document.querySelector("#play-again").addEventListener("click", () => {

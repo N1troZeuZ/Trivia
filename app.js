@@ -1,4 +1,6 @@
+// Round length. Change this number to play a shorter or longer round.
 const ROUND_SIZE = 10;
+// Page elements used to display the quiz, show results, and read the custom form.
 const quizForm = document.querySelector("#quiz-form");
 const progress = document.querySelector("#progress");
 const questionText = document.querySelector("#question");
@@ -9,6 +11,7 @@ const customForm = document.querySelector("#custom-form");
 const saveMessage = document.querySelector("#save-message");
 const storageKey = "minecraft-trivia-custom-questions";
 
+// Current round. questionIndex starts at zero and score counts correct answers.
 let roundQuestions = [];
 let questionIndex = 0;
 let score = 0;
@@ -96,6 +99,12 @@ function saveQuestion(event) {
     answers: fields.getAll("option").map(answer => answer.trim()),
     correctIndex: Number(fields.get("correct"))
   };
+  // Reject repeated choices, even if the player capitalized them differently.
+  const differentAnswers = new Set(question.answers.map(answer => answer.toLowerCase()));
+  if (differentAnswers.size < question.answers.length) {
+    saveMessage.textContent = "Two answers match. Give each choice different text.";
+    return;
+  }
   const saved = loadSavedQuestions();
   const pool = [...questionPool, ...saved];
   if (pool.some(q => q.text.toLowerCase() === question.text.toLowerCase())) {
@@ -123,14 +132,17 @@ function updateAnswerLabels() {
   });
 }
 
+// While the player types, clear old feedback and update the correct-answer dropdown.
 customForm.addEventListener("input", event => {
   saveMessage.textContent = "";
   if (event.target.name === "option") updateAnswerLabels();
 });
+// Connect each form and the Play again button to the function that handles it.
 customForm.addEventListener("submit", saveQuestion);
 quizForm.addEventListener("submit", checkAnswer);
 document.querySelector("#play-again").addEventListener("click", () => {
   startRound();
   choices.querySelector("input").focus();
 });
+// Start the first round when the page opens.
 startRound();

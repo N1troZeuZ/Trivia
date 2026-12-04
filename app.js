@@ -2,6 +2,7 @@
 const ROUND_SIZE = 10;
 // Page elements used to display the quiz, show results, and read the custom form.
 const quizForm = document.querySelector("#quiz-form");
+const submitAnswer = quizForm.querySelector('button[type="submit"]');
 const progress = document.querySelector("#progress");
 const questionText = document.querySelector("#question");
 const choices = document.querySelector("#choices");
@@ -36,6 +37,7 @@ function startRound() {
 function displayQuestion() {
   const current = roundQuestions[questionIndex];
   progress.textContent = `Question ${questionIndex + 1} of ${roundQuestions.length}`;
+  submitAnswer.textContent = questionIndex + 1 === roundQuestions.length ? "Finish round" : "Submit answer";
   questionText.textContent = current.text;
   choices.replaceChildren();
 
